@@ -59,7 +59,10 @@ The --lmst-window option sets the allowed LMST_DESIGN mismatch in degrees
 with lower declination breaking ties. PRIORITY is assigned from stripe
 years (Y1=10.0, Y2=9.0, Y3=8.0, Y4=7.0, Y5=6.0), taking the maximum
 where stripes overlap. All IN_IBIS=1 rows are assigned regardless of DONE
-or IN_HSC; unassigned stripe locations retain a fallback of 1.0.
+or IN_HSC; footprint-edge tiles outside every stripe's bounds take the
+priority of the nearest stripe in declination. NGC-9 and SGC-9 are baseline
+stripes (Y5, priority 6) since 2026-11-19; to reorder the stripes, edit YEAR
+in obstatus/desi2-stripes.ecsv and rerun update_tile_priorities.py.
 See docs/night-planning.md for the design mapping, timing model, and limitations.
 Night planning uses local Earth-orientation and leap-second files in data/iers/;
 it does not download anything and works with Astropy 4.3.1 or newer.

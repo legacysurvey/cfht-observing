@@ -59,7 +59,8 @@ class EcsvUpdaterTests(unittest.TestCase):
                         np.testing.assert_array_equal(actual, original[column])
                 self.assertEqual(list(root.rglob('*.fits')), [])
                 if 'PRIORITY' in changed_columns:
-                    np.testing.assert_array_equal(saved['PRIORITY'], [10., 1., 1., 7.])
+                    # 'done' and 'remaining' are beyond DEC_CENTER +/-2.1: edge tiles, nearest stripe
+                    np.testing.assert_array_equal(saved['PRIORITY'], [10., 10., 10., 7.])
                 elif 'PROGRAM' in changed_columns:
                     # 'planned' is now Niji-only and unobserved, so its label is cleared;
                     # the other labels are kept.
