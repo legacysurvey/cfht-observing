@@ -16,8 +16,9 @@ NGC-9 and SGC-9 are baseline stripes since 2026-11-19.
 those stripes that CFHT and DECam do not image: the six HSC-Niji+VST
 rectangles of Table 2 (`tab:niji_stripes`; NGC-5/6 at RA 128-226, SGC-1/2
 at RA 330.2-39.7, and the HSC-SSP area south of SGC-2 at RA 28.7-39.7 as
-parts of SGC-3/4) and the two dropped slivers (NGC-5 west of RA 128, NGC-6
-east of RA 226). `footprint.py` turns the two files into a raster of
+parts of SGC-3/4). The two slivers it once listed as dropped (NGC-5 west of
+RA 128, NGC-6 east of RA 226) are no longer in the stripes at all, which are
+trimmed to those limits in `desi2-stripes.ecsv`. `footprint.py` turns the two files into a raster of
 POLU+IBIS sky, shared by every camera.
 
 `cfht-tiles.ecsv` is the sole tile catalog. It includes:
@@ -39,7 +40,8 @@ POLU+IBIS sky, shared by every camera.
 - `IN_IBIS`: an int16 flag, 1 where the tile's 1 x 1 degree field overlaps
   the imaged DESI Run 2 footprint: POLU+IBIS sky or an HSC-Niji+VST
   rectangle (`footprint.py`). Tiles beyond the padded stripe bounds, in the
-  dropped slivers, or beyond the HSC-SSP imaging in the SGC-1 band are 0
+  former slivers at the short ends of NGC-5 and NGC-6, or beyond the HSC-SSP
+  imaging in the SGC-1 band are 0
   (unless they are edge tiles of SGC-2). Recompute with
   `python update_tile_columns.py`.
 - `IN_HSC`: an int16 flag, 1 for `IN_IBIS=1` tiles whose footprint sky is
