@@ -8,8 +8,9 @@ proposed NGC-9 and SGC-9 extensions. It preserves the published coordinates,
 areas, survey years, assignments, and notes, with angular units and source
 details in the ECSV header, and adds `POLU_IBIS`: 1 where CFHT (POLU) and
 DECam (IBIS) image the stripe outside the HSC-Niji+VST rectangles, 0 for
-SGC-1 (HSC-Niji+VST only; it lies largely outside the Rubin footprint) and
-for the extensions, which are not in any tile file yet.
+SGC-1 (a bonus region, HSC-Niji+VST only, largely outside the Rubin footprint;
+its RA range in the table is that of the HSC-SSP Wide imaging, 330.2 to 39.7).
+NGC-9 and SGC-9 are baseline stripes since 2026-11-19.
 
 [`footprint-regions.ecsv`](footprint-regions.ecsv) lists the areas inside
 those stripes that CFHT and DECam do not image: the six HSC-Niji+VST
@@ -38,7 +39,8 @@ POLU+IBIS sky, shared by every camera.
 - `IN_IBIS`: an int16 flag, 1 where the tile's 1 x 1 degree field overlaps
   the imaged DESI Run 2 footprint: POLU+IBIS sky or an HSC-Niji+VST
   rectangle (`footprint.py`). Tiles beyond the padded stripe bounds, in the
-  dropped slivers, or at the unimaged ends of SGC-1 are 0. Recompute with
+  dropped slivers, or beyond the HSC-SSP imaging in the SGC-1 band are 0
+  (unless they are edge tiles of SGC-2). Recompute with
   `python update_tile_columns.py`.
 - `IN_HSC`: an int16 flag, 1 for `IN_IBIS=1` tiles whose footprint sky is
   HSC-Niji+VST's alone, so CFHT does not observe them: the field lies

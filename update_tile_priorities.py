@@ -4,7 +4,8 @@
 Every IN_IBIS=1 tile participates, regardless of DONE, IN_HSC, filter, or
 program. Use the highest priority of all overlapping stripes (Y1=10, Y2=9,
 ...); an IN_IBIS=1 tile outside every stripe's bounds (footprint-edge tiles)
-takes the priority of the stripe nearest in declination in its Galactic cap.
+takes the priority of the nearest stripe in declination, among those CFHT and
+DECam image, in its Galactic cap.
 Other rows retain their existing priority, or 1.0 if the column is being
 created. To change the order of the stripes, edit YEAR in desi2-stripes.ecsv
 and rerun.
@@ -60,9 +61,12 @@ def priority_values(tiles, stripes, pad_all=True):
         names = np.array([str(s['STRIPE']) for s in stripes])
         centers = np.array([float(s['DEC_CENTER']) for s in stripes])
         prios = np.array([11.0 - int(str(s['YEAR']).strip()[1:]) for s in stripes])
+        # only stripes that CFHT/DECam image can lend their priority (not SGC-1, HSC-Niji+VST only)
+        imaged = (np.array([int(s['POLU_IBIS']) == 1 for s in stripes]) if 'POLU_IBIS' in stripes.colnames
+                  else np.ones(len(names), bool))
         tile_ngc = (ra > 90) & (ra < 270)
         for cap in (True, False):
-            in_cap = np.array([n.startswith('NGC') for n in names]) == cap
+            in_cap = (np.array([n.startswith('NGC') for n in names]) == cap) & imaged
             sel = np.flatnonzero(unmatched & (tile_ngc == cap))
             if not in_cap.any() or not len(sel):
                 continue

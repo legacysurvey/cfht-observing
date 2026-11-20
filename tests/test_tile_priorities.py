@@ -62,6 +62,14 @@ class PriorityTests(unittest.TestCase):
         t = Table({'RA': [132.5, 180., 225., 0.], 'DEC': [-9.2, -11.4, -6., -21.4], 'IN_IBIS': [1] * 4})
         np.testing.assert_array_equal(priority_values(t, s), [6, 6, 10, 7])
 
+    def test_edge_tiles_ignore_stripes_without_cfht_decam_imaging(self):
+        s = stripes([('SGC-1', 3.29, 330.2, 39.7, 1.625, 5.125, 'Y4'),
+                     ('SGC-2', 0.49, 313.82, 47.15, -1.375, 2.375, 'Y3')])
+        s['POLU_IBIS'] = [0, 1]
+        # an SGC-2 edge tile beyond the end of SGC-1: nearer SGC-1 in DEC, but SGC-1 has no CFHT/DECam imaging
+        t = Table({'RA': [320.], 'DEC': [2.8], 'IN_IBIS': [1]})
+        np.testing.assert_array_equal(priority_values(t, s), [8])
+
     def test_recomputing_is_idempotent(self):
         s = stripes([('NGC-1', 0., 100., 200., -1.5, 1.5, 'Y1')])
         t = Table({'RA': [150., 150.], 'DEC': [0., 10.], 'IN_IBIS': [1, 1]})
