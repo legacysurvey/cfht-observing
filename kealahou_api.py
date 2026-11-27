@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+import time
 
 from cfht_common import alias_run_ids, baseurl
 
@@ -21,21 +22,34 @@ class KealahouProgram(object):
             'Content-Type': 'application/json',
         }
 
+    def _get(self, what, tries=5, timeout=300):
+        """GET a list of the program (read-only, so safe to repeat). Kealahou sometimes breaks
+        off a long reply (ChunkedEncodingError) or times out; retry with a growing pause."""
+        url = self.baseurl + 'programs/' + self.run_id + '/' + what
+        for attempt in range(tries):
+            try:
+                r = requests.get(url, headers=self.headers, timeout=timeout)
+                r.raise_for_status()
+                return r.json()
+            except (requests.exceptions.RequestException, ValueError) as exc:
+                if attempt == tries - 1:
+                    raise
+                wait = 10 * (attempt + 1)
+                print('Kealahou %s: %s; retrying in %d s (%d of %d)' % (what, str(exc)[:120], wait, attempt + 1, tries - 1))
+                time.sleep(wait)
+
     def fetch_exposures(self):
-        r = requests.get(self.baseurl + 'programs/' + self.run_id + '/exposures',
-                         headers=self.headers)
-        exposures = r.json()['exposure']
+        j = self._get('exposures')
+        exposures = j['exposure']
         return exposures
 
     def fetch_targets(self):
-        r = requests.get(self.baseurl + 'programs/' + self.run_id + '/targets',
-                         headers=self.headers)
-        return r.json()['entity']
+        j = self._get('targets')
+        return j['entity']
 
     def fetch_ots(self):
-        r = requests.get(self.baseurl + 'programs/' + self.run_id + '/observing-templates',
-                         headers=self.headers)
-        return r.json()['entity']
+        j = self._get('observing-templates')
+        return j['entity']
 
     def fetch_ot_map(self):
         ot_map = dict()
@@ -46,9 +60,8 @@ class KealahouProgram(object):
         return ot_map
 
     def fetch_ogs(self):
-        r = requests.get(self.baseurl + 'programs/' + self.run_id + '/observing-groups',
-                         headers=self.headers)
-        return r.json()['entity']
+        j = self._get('observing-groups')
+        return j['entity']
 
     def create_or_update_og(self, og_data):
         req_data = dict(entity=og_data)
