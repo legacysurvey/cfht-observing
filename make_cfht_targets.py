@@ -104,7 +104,7 @@ def parse_args() -> argparse.Namespace:
                         help='Maximum design LMST mismatch in night mode (default: 5 degrees).')
     parser.add_argument('--planet-avoid', type=float, default=1.0, metavar='DEG',
                         help='In night mode, skip tiles whose centers pass within this many degrees '
-                             'of Venus, Mars, Saturn, or Uranus (default: 1 degree; 0 disables).')
+                             'of Venus, Mars, Jupiter, Saturn, or Uranus (default: 1 degree; 0 disables).')
     parser.add_argument(
         "--prefix",
         help="Output filename prefix (default: targets-$NIGHT, or targets-$DATE).",

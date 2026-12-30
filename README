@@ -43,9 +43,9 @@ a plain-text targets-YYYY-MM-DD.txt timeline (exposure-start UT, midpoint LMST,
 object name), and a targets-YYYY-MM-DD.pdf sky plot of the night's targets over
 the tile footprint (RA 300 on the left through 0 to -60 on the right, DEC -25
 to +25), colored by requested MAG_AB, with the Moon at both twilights and
-Venus, Mars, Saturn, and Uranus at mid-night (the plot requires matplotlib).
+Venus, Mars, Jupiter, Saturn, and Uranus at mid-night (the plot requires matplotlib).
 Night planning skips tiles whose centers pass within --planet-avoid degrees
-(default 1.0; 0 disables) of those four planets at any time during the night;
+(default 1.0; 0 disables) of those five planets at any time during the night;
 the Moon is not avoided. Skipped tiles are printed and listed in the schedule
 ECSV metadata (PLANET_EXCLUDED).
 

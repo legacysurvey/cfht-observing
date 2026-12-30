@@ -65,8 +65,19 @@ class BrightBodyTests(unittest.TestCase):
         self.assertGreater(fraction, 0.02)
         self.assertLess(fraction, 0.25)
 
-    def test_avoided_planets_are_the_bright_four(self):
-        self.assertEqual(set(AVOIDED_PLANETS), {'venus', 'mars', 'saturn', 'uranus'})
+    def test_avoided_planets_are_the_bright_five(self):
+        self.assertEqual(set(AVOIDED_PLANETS), {'venus', 'mars', 'jupiter', 'saturn', 'uranus'})
+
+    def test_jupiter_is_avoided(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            positions = bright_body_positions(night_bounds('2027-01-05'), steps=5)
+        # Jupiter is at RA 148.28, DEC +13.85 that night, in stripe NGC-1.
+        near = TileTarget('NEAR', 148.28, 14.75, 10.0, 10.0)
+        far = TileTarget('FAR', 148.28, 14.95, 10.0, 10.0)
+        kept, excluded = exclude_near_planets([near, far], positions, 1.0)
+        self.assertEqual([t.object_name for t in kept], ['FAR'])
+        self.assertEqual(excluded, {'NEAR': 'jupiter'})
 
 
 if __name__ == '__main__':

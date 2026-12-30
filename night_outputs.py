@@ -81,6 +81,7 @@ BODY_STYLE = {
     'moon': dict(marker='o', color='0.3', size=55, label='Moon'),
     'venus': dict(marker='*', color='gold', size=110, label='Venus'),
     'mars': dict(marker='*', color='orangered', size=90, label='Mars'),
+    'jupiter': dict(marker='*', color='sienna', size=110, label='Jupiter'),
     'saturn': dict(marker='*', color='tan', size=90, label='Saturn'),
     'uranus': dict(marker='*', color='turquoise', size=70, label='Uranus'),
 }

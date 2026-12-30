@@ -22,7 +22,7 @@ CFHT = EarthLocation.from_geodetic(-(155 + 28 / 60 + 18 / 3600) * u.deg,
 HST = dt.timezone(dt.timedelta(hours=-10), name='HST')
 IERS_DIRECTORY = Path(__file__).resolve().parent / 'data' / 'iers'
 # Bright planets whose fields the scheduler avoids; the Moon is only plotted.
-AVOIDED_PLANETS = ('venus', 'mars', 'saturn', 'uranus')
+AVOIDED_PLANETS = ('venus', 'mars', 'jupiter', 'saturn', 'uranus')
 BRIGHT_BODIES = ('moon',) + AVOIDED_PLANETS
 
 
