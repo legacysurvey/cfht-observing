@@ -22,7 +22,6 @@ kealahou/  the CFHT queue, Kealahou
   end-of-night.py            records the exposures of a night in the tile catalog
   check-queues.py            compares both queues with the tile catalog (read-only)
   dump-exposures.py          saves what the queue holds to queue-check/ (read-only)
-  create-ogs.py              early version of upload-plan.py, which replaced it
   kealahou_api.py, cfht_common.py      used by the others
 docs/, data/, obstatus/, plans/ and tests/ hold the documentation, offline
 reference data, tile catalogs, observing plans and tests.
