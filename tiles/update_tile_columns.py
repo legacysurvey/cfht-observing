@@ -25,7 +25,7 @@ from astropy.table import Table
 
 from footprint import MEGACAM_INSIDE, MEGACAM_OUTER, Footprint
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def planned_objects(plans: Path) -> set[str]:

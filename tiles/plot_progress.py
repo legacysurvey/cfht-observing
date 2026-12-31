@@ -7,8 +7,8 @@ the program is responsible for: IN_IBIS=1 and IN_HSC=0, plus any DONE tiles
 that fall inside the IN_HSC region so that every observation counts.
 
 Example:
-    python plot_progress.py
-    python plot_progress.py --filters M4376 M4112 --outdir obstatus
+    python tiles/plot_progress.py
+    python tiles/plot_progress.py --filters M4376 M4112 --outdir obstatus
 """
 
 from __future__ import annotations
@@ -16,8 +16,11 @@ from __future__ import annotations
 import argparse
 import csv
 from pathlib import Path
+import sys
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'planning'))      # for night_outputs.py
 
 from night_outputs import PLOT_DEC_RANGE, PLOT_RA_LEFT, PLOT_RA_RIGHT, plot_ra
 

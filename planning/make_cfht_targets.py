@@ -16,11 +16,15 @@ import csv
 import datetime as dt
 import math
 import struct
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator, Sequence
 
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tiles"))  # for footprint.py
 
 DEFAULT_INPUT = Path("obstatus/cfht-tiles.ecsv")
 DEFAULT_TEMPLATE = Path("obstatus/megacam_fixed_target.xml")
@@ -255,7 +259,7 @@ def normalize_program(program: str) -> str:
 def stripe_bounds(names: Sequence[str], parser: argparse.ArgumentParser | None = None):
     """(RA_MIN, RA_MAX, DEC_MIN, DEC_MAX) of the named stripes from desi2-stripes.ecsv."""
     from footprint import read_ecsv_rows
-    table = {row["STRIPE"]: row for row in read_ecsv_rows(Path(__file__).resolve().parent / "obstatus/desi2-stripes.ecsv")}
+    table = {row["STRIPE"]: row for row in read_ecsv_rows(ROOT / "obstatus/desi2-stripes.ecsv")}
     unknown = sorted(set(names) - set(table))
     if unknown:
         message = f"unknown stripes: {', '.join(unknown)}"
@@ -367,7 +371,7 @@ def iter_matching_targets(
                 raise ValueError(f'Invalid PRIORITY for {object_name}') from exc
             if not math.isfinite(priority):
                 raise ValueError(f'{object_name} needs a finite PRIORITY; '
-                                 'run update_tile_priorities.py')
+                                 'run tiles/update_tile_priorities.py')
             try:
                 ebv_med = float(parts[column_index['EBV_MED']])
             except ValueError as exc:
@@ -382,7 +386,7 @@ def iter_matching_targets(
                     raise ValueError(f'Invalid LMST_DESIGN for {object_name}') from exc
                 if not math.isfinite(lmst) or not 0 <= lmst < 360:
                     raise ValueError(f'{object_name} needs a valid LMST_DESIGN; '
-                                     'run update_lmst_design.py')
+                                     'run tiles/update_lmst_design.py')
             yield TileTarget(object_name=object_name, ra_deg=ra_deg, dec_deg=dec_deg,
                              lmst_design_deg=lmst, priority=priority,
                              filter_name=row_filter, ebv_med=ebv_med)

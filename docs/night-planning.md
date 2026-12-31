@@ -1,6 +1,6 @@
 # CFHT night planning
 
-`make_cfht_targets.py --night YYYY-MM-DD` produces a queue for the night
+`planning/make_cfht_targets.py --night YYYY-MM-DD` produces a queue for the night
 beginning on that calendar date in Hawaii (HST, UTC−10). It prints the
 evening and following morning twilight times in HST and UTC, the local
 **mean** sidereal time at both endpoints in hours and degrees, and the
@@ -16,9 +16,9 @@ python -m pip install -r requirements.txt
 Populate priorities and design times, then generate a night:
 
 ```sh
-python update_tile_priorities.py
-python update_lmst_design.py
-python make_cfht_targets.py --night 2026-09-09
+python tiles/update_tile_priorities.py
+python tiles/update_lmst_design.py
+python planning/make_cfht_targets.py --night 2026-09-09
 ```
 
 The night mode writes five files in `plans/`, using the night date in
@@ -34,8 +34,8 @@ their names unless `--prefix` is supplied:
   exposure-start UT, midpoint LMST as hh:mm:ss and degrees, and the object
   name (or the status of an unfilled slot in parentheses). The header
   records the twilight times and LMST bounds.
-- `targets-YYYY-MM-DD.pdf`: a rectilinear sky plot (`night_outputs.py`) with
-  RA on the x axis running from 300 degrees on the left, through 0, to -60
+- `targets-YYYY-MM-DD.pdf`: a rectilinear sky plot (`planning/night_outputs.py`)
+  with RA on the x axis running from 300 degrees on the left, through 0, to -60
   degrees (300) on the right, and DEC from -25 to +25 degrees. All `IN_IBIS=1`
   tiles in the requested filter show the footprint (remaining, `IN_HSC`, and
   `DONE` tiles in different shades); the night's targets are colored by their
@@ -112,7 +112,7 @@ rule after each selection, so survey priority is honored in night mode.
 It can reduce the number of slots filled. The window can also be changed:
 
 ```sh
-python make_cfht_targets.py --night 2026-09-09 --twilight 18 \
+python planning/make_cfht_targets.py --night 2026-09-09 --twilight 18 \
     --exptime 150 --overhead 44 --lmst-window 3 \
     --ra 300 60 --dec -20 0 --program LBNL --non-overlapping
 ```
@@ -128,9 +128,9 @@ plans include every matching target in RA order.
 
 ## Target magnitudes
 
-`DEFAULT_MAG_AB` in `make_cfht_targets.py` holds an independent base magnitude
-for each filter, currently 24.25 for both M4112 and M4376. Each selected tile
-must have a finite `EBV_MED`. The magnitude written to the plan is:
+`DEFAULT_MAG_AB` in `planning/make_cfht_targets.py` holds an independent base
+magnitude for each filter, currently 24.25 for both M4112 and M4376. Each
+selected tile must have a finite `EBV_MED`. The magnitude written to the plan is:
 
 - M4112: `MAG_AB = DEFAULT_MAG_AB["M4112"] + 3.774 * EBV_MED`
 - M4376: `MAG_AB = DEFAULT_MAG_AB["M4376"] + 3.576 * EBV_MED`
@@ -143,7 +143,7 @@ Filters without a configured extinction coefficient are rejected.
 
 ## Survey-year priorities
 
-`update_tile_priorities.py` populates the existing float64 `PRIORITY`
+`tiles/update_tile_priorities.py` populates the existing float64 `PRIORITY`
 column in `obstatus/cfht-tiles.ecsv` from the `YEAR` column of `desi2-stripes.ecsv`.
 Y1 through Y5 correspond to 10.0, 9.0, 8.0, 7.0, and 6.0. All `IN_IBIS=1`
 rows receive a priority, including completed targets and HSC areas;
@@ -163,7 +163,7 @@ does not change any other tile columns, including `LMST_DESIGN`.
 
 ## Rebalancing LMST_DESIGN
 
-`update_lmst_design.py` updates `obstatus/cfht-tiles.ecsv`, the sole tile
+`tiles/update_lmst_design.py` updates `obstatus/cfht-tiles.ecsv`, the sole tile
 catalog. It uses remaining rows with `IN_IBIS=1`,
 `IN_HSC=0`, and `DONE=0`, independently in each filter, across all programs.
 All columns other than `LMST_DESIGN` are preserved.
@@ -203,10 +203,10 @@ uses the project's [offline IERS and leap-second tables](../data/iers/README.md)
 including on older Astropy versions. Normal planning does not download
 anything. Dates outside the local data coverage are rejected before any
 coordinate transformations. New data can be copied into `data/iers/`
-manually, or downloaded explicitly with the optional `update_iers_data.py`
-utility. That utility is never invoked by the planner. The bisection
-tolerance is numerical precision, not a claim of millisecond ephemeris
-or operational accuracy.
+manually, or downloaded explicitly with the optional
+`planning/update_iers_data.py` utility. That utility is never invoked by the
+planner. The bisection tolerance is numerical precision, not a claim of
+millisecond ephemeris or operational accuracy.
 
 Tests live in `tests/`. Run the full suite from the repository root with:
 

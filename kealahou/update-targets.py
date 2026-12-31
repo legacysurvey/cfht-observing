@@ -9,14 +9,17 @@ targets that already exist. With --ot-name, the OGs of these targets are also
 switched to that observing template; OG priorities are never changed.
 
 Example:
-    python update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names --dry-run
-    python update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names
+    python kealahou/update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names --dry-run
+    python kealahou/update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names
 """
 import argparse
+from pathlib import Path
 import sys
 
 import numpy as np
 from astropy.table import Table
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'planning'))      # for make_cfht_targets.py
 
 from kealahou_api import KealahouProgram
 from make_cfht_targets import DEFAULT_MAG_AB, EXTINCTION_COEFFICIENT

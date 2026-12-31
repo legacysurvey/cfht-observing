@@ -20,7 +20,7 @@ CFHT = EarthLocation.from_geodetic(-(155 + 28 / 60 + 18 / 3600) * u.deg,
                                  (19 + 49 / 60 + 41.86 / 3600) * u.deg,
                                  4204 * u.m)
 HST = dt.timezone(dt.timedelta(hours=-10), name='HST')
-IERS_DIRECTORY = Path(__file__).resolve().parent / 'data' / 'iers'
+IERS_DIRECTORY = Path(__file__).resolve().parents[1] / 'data' / 'iers'
 # Bright planets whose fields the scheduler avoids; the Moon is only plotted.
 AVOIDED_PLANETS = ('venus', 'mars', 'jupiter', 'saturn', 'uranus')
 BRIGHT_BODIES = ('moon',) + AVOIDED_PLANETS
@@ -30,7 +30,7 @@ BRIGHT_BODIES = ('moon',) + AVOIDED_PLANETS
 def _iers_table():
     path = IERS_DIRECTORY / 'finals2000A.all'
     if not path.is_file():
-        raise ValueError('Missing project IERS data; run python update_iers_data.py')
+        raise ValueError('Missing project IERS data; run python planning/update_iers_data.py')
     return iers.IERS_A.open(str(path))
 
 
@@ -39,7 +39,7 @@ def offline_iers():
     """Use project tables consistently on old and new Astropy versions."""
     leap_file = IERS_DIRECTORY / 'Leap_Second.dat'
     if not leap_file.is_file():
-        raise ValueError('Missing project leap-second data; run python update_iers_data.py')
+        raise ValueError('Missing project leap-second data; run python planning/update_iers_data.py')
     # A finite auto_max_age avoids overflow in Astropy 4.x leap-second
     # initialization. We explicitly load IERS_A, so auto-refresh age is
     # irrelevant here; coverage is checked before any transformations.
@@ -55,13 +55,13 @@ def check_iers_coverage(times):
     _, status = times.get_delta_ut1_utc(return_status=True)
     if np.any(np.asarray(status) < 0):
         raise ValueError('Night is outside project IERS coverage; '
-                         'run python update_iers_data.py')
+                         'run python planning/update_iers_data.py')
     leap_seconds = iers.LeapSeconds.open(str(IERS_DIRECTORY / 'Leap_Second.dat'))
     # LeapSeconds expresses expiration in TAI. Compare in that scale to
     # avoid converting the future expiration date through old ERFA code.
     if np.any(times.tai > leap_seconds.expires):
         raise ValueError('Night is past the project leap-second table expiration; '
-                         'run python update_iers_data.py')
+                         'run python planning/update_iers_data.py')
 
 
 @dataclass(frozen=True)
@@ -216,9 +216,9 @@ def schedule_night(targets, night, exptime=130.0, overhead=44.0,
     if len({t.object_name for t in targets}) != len(targets):
         raise ValueError('Candidate OBJECT names must be unique')
     if any(t.lmst_design_deg is None or not math.isfinite(t.lmst_design_deg) for t in targets):
-        raise ValueError('Candidates require finite LMST_DESIGN; run update_lmst_design.py')
+        raise ValueError('Candidates require finite LMST_DESIGN; run tiles/update_lmst_design.py')
     if any(not math.isfinite(t.priority) for t in targets):
-        raise ValueError('Candidates require finite PRIORITY; run update_tile_priorities.py')
+        raise ValueError('Candidates require finite PRIORITY; run tiles/update_tile_priorities.py')
     count = slot_count(night.seconds, exptime, overhead)
     cadence = exptime + overhead
     ra = np.asarray([t.ra_deg for t in targets])

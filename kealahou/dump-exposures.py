@@ -3,11 +3,11 @@
 
 Writes queue-check/exposures-PROGRAM.json, targets-PROGRAM.json and
 ogs-PROGRAM.json (git-ignored), for offline analysis and for
-`check-queues.py --from-dump queue-check`. By default both programs are saved.
+`kealahou/check-queues.py --from-dump queue-check`. By default both programs are saved.
 
 Example:
-    python dump-exposures.py
-    python dump-exposures.py --run-id NAOC
+    python kealahou/dump-exposures.py
+    python kealahou/dump-exposures.py --run-id NAOC
 """
 import argparse
 import json

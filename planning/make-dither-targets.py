@@ -14,7 +14,7 @@ MAG_AB is the survey depth for the field's extinction:
 DEFAULT_MAG_AB[filter] + coefficient * E(B-V), or --mag-ab + coefficient * E(B-V).
 
 Example:
-    python make-dither-targets.py --prefix COSMOS --ra 150.119167 --dec 2.205833 --ebv 0.019
+    python planning/make-dither-targets.py --prefix COSMOS --ra 150.119167 --dec 2.205833 --ebv 0.019
 """
 
 from __future__ import annotations

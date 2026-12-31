@@ -11,10 +11,10 @@ With --inactive nothing is deleted: the OGs are set to priority INACTIVE
 instead, for targets that Kealahou refuses to delete.
 
 Example:
-    python remove-targets.py --run-id NAOC --dry-run
-    python remove-targets.py --run-id NAOC
-    python remove-targets.py --run-id NAOC DESI_M4376_259028 DESI_M4376_259188
-    python remove-targets.py --run-id NAOC --inactive DESI_M4376_253234
+    python kealahou/remove-targets.py --run-id NAOC --dry-run
+    python kealahou/remove-targets.py --run-id NAOC
+    python kealahou/remove-targets.py --run-id NAOC DESI_M4376_259028 DESI_M4376_259188
+    python kealahou/remove-targets.py --run-id NAOC --inactive DESI_M4376_253234
 """
 import argparse
 import sys

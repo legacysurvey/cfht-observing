@@ -16,9 +16,9 @@ so far in that filter (by any program), so the new layer fills the least
 covered sky first.
 
 Example:
-    python select-program-tiles.py --stripes SGC-4 SGC-5 --filter M4376 --to NAOC \\
+    python tiles/select-program-tiles.py --stripes SGC-4 SGC-5 --filter M4376 --to NAOC \\
         --out plans/targets-2026-11-05-SGC45.names --apply
-    python select-program-tiles.py --stripes SGC-6 SGC-7 --filter M4376 --to NAOC --layer \
+    python tiles/select-program-tiles.py --stripes SGC-6 SGC-7 --filter M4376 --to NAOC --layer \
         --out plans/targets-2026-11-11-SGC67.names --apply
 """
 
@@ -27,13 +27,15 @@ from __future__ import annotations
 import argparse
 import csv
 from pathlib import Path
+import sys
 
 import numpy as np
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'planning'))      # for make_cfht_targets.py
+
 from footprint import read_ecsv_rows
 from make_cfht_targets import DEFAULT_MIN_SEPARATION_DEG, TileTarget, trim_non_overlapping
-
-ROOT = Path(__file__).resolve().parent
 
 
 def main() -> None:

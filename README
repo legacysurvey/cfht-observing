@@ -1,6 +1,34 @@
+Code to plan and record the CFHT observations. Run every command from the top
+of the repository.
+
+planning/  observing plans
+  make_cfht_targets.py       plan of a night, or a list of targets for a program
+  make-dither-targets.py     targets on a field outside the survey tiling
+  update_iers_data.py        refreshes the Earth-orientation data in data/iers/
+  night_planning.py, night_outputs.py  used by make_cfht_targets.py
+tiles/     the tile catalog, obstatus/cfht-tiles.ecsv
+  update_tile_columns.py     IN_IBIS, IN_HSC and PROGRAM, from the footprint
+  update_tile_priorities.py  PRIORITY, from the years of the stripes
+  update_lmst_design.py      LMST_DESIGN, from the tiles left to observe
+  select-program-tiles.py    gives tiles in chosen stripes to a program
+  relabel-unobserved.py      gives the unobserved tiles of a program to another one
+  plot_progress.py           maps of the tiles observed to date
+  footprint.py               the sky that CFHT and DECam image; used by the others
+kealahou/  the CFHT queue, Kealahou
+  upload-plan.py             loads a plan: its targets and observing groups (OGs)
+  update-targets.py          changes the magnitude or template of targets in the queue
+  remove-targets.py          removes targets, or sets their OGs INACTIVE
+  delete-ogs.py              deletes all OGs of a program, except those with exposures
+  end-of-night.py            records the exposures of a night in the tile catalog
+  check-queues.py            compares both queues with the tile catalog (read-only)
+  dump-exposures.py          saves what the queue holds to queue-check/ (read-only)
+  create-ogs.py              early version of upload-plan.py, which replaced it
+  kealahou_api.py, cfht_common.py      used by the others
+docs/, data/, obstatus/, plans/ and tests/ hold the documentation, offline
+reference data, tile catalogs, observing plans and tests.
 
 Example:
-./make_cfht_targets.py --ra 300 360 --dec -15 -13 --filter M4376 --non-overlapping --overwrite
+planning/make_cfht_targets.py --ra 300 360 --dec -15 -13 --filter M4376 --non-overlapping --overwrite
 
 Targets must have IN_IBIS=1, IN_HSC!=1, and DONE=0, as well as match the
 requested RA, DEC, and filter. HSC targets are excluded before non-overlap trimming.
@@ -18,19 +46,19 @@ XML magnitudes are rounded to two decimal places; FITS retains float32 precision
 
 By default, PROGRAM=LBNL is selected. To select different programs or remove
 the restriction (including blank labels), use:
-./make_cfht_targets.py --program LBNL
-./make_cfht_targets.py --program LBNL NAOC
-./make_cfht_targets.py --program ""
-./make_cfht_targets.py --all-programs
+planning/make_cfht_targets.py --program LBNL
+planning/make_cfht_targets.py --program LBNL NAOC
+planning/make_cfht_targets.py --program ""
+planning/make_cfht_targets.py --all-programs
 
 Program matching ignores case. Future program names are accepted without changing the script;
 multiple --program options are combined into one list.
 
 Night planning (requires numpy and astropy; see requirements.txt):
-python update_tile_priorities.py
-python update_lmst_design.py
-python make_cfht_targets.py --night 2026-09-09
-python make_cfht_targets.py --night 2026-09-09 --twilight 18 --exptime 150 --overhead 44 --program LBNL
+python tiles/update_tile_priorities.py
+python tiles/update_lmst_design.py
+python planning/make_cfht_targets.py --night 2026-09-09
+python planning/make_cfht_targets.py --night 2026-09-09 --twilight 18 --exptime 150 --overhead 44 --program LBNL
 
 --stripes restricts candidates to the tabulated RA/DEC bounds of the named
 stripes of obstatus/desi2-stripes.ecsv (e.g. the Year 1 stripes SGC-6 SGC-7
@@ -62,42 +90,39 @@ where stripes overlap. All IN_IBIS=1 rows are assigned regardless of DONE
 or IN_HSC; footprint-edge tiles outside every stripe's bounds take the
 priority of the nearest stripe in declination. NGC-9 and SGC-9 are baseline
 stripes (Y5, priority 6) since 2026-11-19; to reorder the stripes, edit YEAR
-in obstatus/desi2-stripes.ecsv and rerun update_tile_priorities.py.
+in obstatus/desi2-stripes.ecsv and rerun tiles/update_tile_priorities.py.
 See docs/night-planning.md for the design mapping, timing model, and limitations.
 Night planning uses local Earth-orientation and leap-second files in data/iers/;
 it does not download anything and works with Astropy 4.3.1 or newer.
 
 Progress to date (requires numpy and matplotlib):
-python plot_progress.py
+python tiles/plot_progress.py
 Prints, per filter, the completed fraction of tiles (DONE tiles over IN_IBIS=1,
 IN_HSC=0 tiles plus any DONE tiles inside IN_HSC) and tile counts by program,
 and writes obstatus/progress.pdf with one panel per filter (M4112 above
 M4376; choose others with --filters) in the same sky framing as the nightly plot.
-python plot_progress.py --queue NAOC LBNL
+python tiles/plot_progress.py --queue NAOC LBNL
 shows every tile of the given PROGRAMs against the footprint, one panel per
 program and filter (observed in dark blue, not yet observed in orange), and
 writes obstatus/progress-NAOC-LBNL.pdf.
 
-Repository layout and tests:
-The executable scripts and shared night_planning.py module live at the repository
-root. Tests live in tests/; documentation, offline reference data, tile catalogs,
-and observing plans live in docs/, data/, obstatus/, and plans/, respectively.
-Run the full test suite from the repository root (requires requirements.txt):
+Tests:
+Run the full test suite from the top of the repository (requires requirements.txt):
 python -m unittest discover -v
 To run a single test module:
 python -m unittest -v tests.test_night_planning
 
 Additional targets for NAOC time
-./make_cfht_targets.py --ra 234 250 --dec 4 10 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-A --program NAOC
-./make_cfht_targets.py --ra 307 360 --dec -12 -6 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-B --program NAOC
-./make_cfht_targets.py --ra 0 56 --dec -15 -7 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-C --program NAOC
-./make_cfht_targets.py --ra 130 225 --dec -7 1 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-D --program NAOC
-./make_cfht_targets.py --ra 307 311 --dec -15 -14 --filter M4112 --non-overlapping --overwrite --prefix targets-2026-09-16 --program NAOC
+planning/make_cfht_targets.py --ra 234 250 --dec 4 10 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-A --program NAOC
+planning/make_cfht_targets.py --ra 307 360 --dec -12 -6 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-B --program NAOC
+planning/make_cfht_targets.py --ra 0 56 --dec -15 -7 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-C --program NAOC
+planning/make_cfht_targets.py --ra 130 225 --dec -7 1 --filter M4376 --non-overlapping --overwrite --prefix targets-2026-09-08-D --program NAOC
+planning/make_cfht_targets.py --ra 307 311 --dec -15 -14 --filter M4112 --non-overlapping --overwrite --prefix targets-2026-09-16 --program NAOC
 
 LBNL scheduled nights
-python make_cfht_targets.py --night 2026-09-09 --program LBNL --dec -90 -12 --non-overlapping --overwrite
-python make_cfht_targets.py --night 2026-10-07 --program LBNL --dec -90 -12 --non-overlapping --overwrite
-python make_cfht_targets.py --night 2026-11-06 --program LBNL --filter M4376 --stripes SGC-6 SGC-7 NGC-7 NGC-8 --non-overlapping --overwrite
+python planning/make_cfht_targets.py --night 2026-09-09 --program LBNL --dec -90 -12 --non-overlapping --overwrite
+python planning/make_cfht_targets.py --night 2026-10-07 --program LBNL --dec -90 -12 --non-overlapping --overwrite
+python planning/make_cfht_targets.py --night 2026-11-06 --program LBNL --filter M4376 --stripes SGC-6 SGC-7 NGC-7 NGC-8 --non-overlapping --overwrite
 
 
 Which exposures count (cfht_common.exposure_quality). The SNR goal is 4.6:
@@ -117,13 +142,13 @@ offline analysis.
 
 Cross-check of both Kealahou queues against the tile catalog (read-only;
 run it after moving tiles between programs or changing the footprint):
-python check-queues.py --write queue-check
+python kealahou/check-queues.py --write queue-check
 It reports active OGs whose tile belongs to the other program, lies outside
 the footprint or is already DONE, tiles active in both queues, exposures that
 end-of-night.py missed, and unobserved tiles with no active OG.
 
 Updating targets already in Kealahou (upload-plan.py skips existing targets):
-python update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names
+python kealahou/update-targets.py --run-id NAOC --names-file plans/special/naoc-august-unobserved.names
 sets the requested magnitude of the named unobserved tiles to the survey depth
 for their extinction (observed tiles are left alone); --ot-name NAME also
 switches their OGs to that template. The August 2026 NAOC upload used a flat
@@ -131,8 +156,8 @@ MAG_AB of 24.25, which is kept for the tiles observed with it.
 
 Removing targets from Kealahou (deletes their OGs, then the targets; targets
 with exposures cannot be deleted):
-python remove-targets.py --run-id NAOC --dry-run
-python remove-targets.py --run-id NAOC
+python kealahou/remove-targets.py --run-id NAOC --dry-run
+python kealahou/remove-targets.py --run-id NAOC
 The default list is the catalog tiles with that PROGRAM label, IN_HSC=1 and
 DONE=0 (tiles that left the CFHT footprint); names can be given explicitly.
 
@@ -140,15 +165,15 @@ Adding tiles to a program's queue: pick non-overlapping unobserved LBNL tiles
 inside named stripes that do not overlap existing tiles of the program, relabel
 them, write a plan from exactly those names, and upload without touching the
 program's other OGs:
-python select-program-tiles.py --stripes SGC-4 SGC-5 --filter M4376 --to NAOC --out plans/targets-2026-11-04-SGC45.names --apply
-python make_cfht_targets.py --names plans/targets-2026-11-04-SGC45.names --filter M4376 --program NAOC --prefix targets-2026-11-04-SGC45 --overwrite
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC --no-reset-ogs plans/targets-2026-11-04-SGC45.fits
+python tiles/select-program-tiles.py --stripes SGC-4 SGC-5 --filter M4376 --to NAOC --out plans/targets-2026-11-04-SGC45.names --apply
+python planning/make_cfht_targets.py --names plans/targets-2026-11-04-SGC45.names --filter M4376 --program NAOC --prefix targets-2026-11-04-SGC45 --overwrite
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC --no-reset-ogs plans/targets-2026-11-04-SGC45.fits
 A further layer over sky that is already partly observed (--layer: overlaps
 observed tiles freely, avoids only the program's unobserved tiles, and fills
 the least-covered sky first):
-python select-program-tiles.py --stripes SGC-6 SGC-7 --filter M4376 --to NAOC --layer --out plans/targets-2026-11-11-SGC67.names --apply
-python make_cfht_targets.py --names plans/targets-2026-11-11-SGC67.names --filter M4376 --program NAOC --prefix targets-2026-11-11-SGC67 --overwrite
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC --no-reset-ogs plans/targets-2026-11-11-SGC67.fits
+python tiles/select-program-tiles.py --stripes SGC-6 SGC-7 --filter M4376 --to NAOC --layer --out plans/targets-2026-11-11-SGC67.names --apply
+python planning/make_cfht_targets.py --names plans/targets-2026-11-11-SGC67.names --filter M4376 --program NAOC --prefix targets-2026-11-11-SGC67 --overwrite
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC --no-reset-ogs plans/targets-2026-11-11-SGC67.fits
 
 Targets outside the survey tiling (not in cfht-tiles.ecsv; plans in
 plans/special/, which the tile updaters do not read). Four dithered pointings
@@ -156,18 +181,18 @@ per filter on the COSMOS field center (10:00:28.6 +02:12:21), named
 COSMOS_<filter>_<n>, stepped 25 arcsec in RA and 100 arcsec in DEC to cover
 the MegaCam gaps; uploaded at HIGH priority with the NAOC templates
 OT_M4112_IQ0.6 (label 3, "OT003") and OT_M4376_IQ0.6 (label 2, "OT002"):
-python make-dither-targets.py --prefix COSMOS --ra 150.1191667 --dec 2.2058333 --ebv 0.019 --filters M4112
-python make-dither-targets.py --prefix COSMOS --ra 150.1191667 --dec 2.2058333 --ebv 0.019 --filters M4376 --offsets 37.5 -150 12.5 -50 -12.5 50 -37.5 150
+python planning/make-dither-targets.py --prefix COSMOS --ra 150.1191667 --dec 2.2058333 --ebv 0.019 --filters M4112
+python planning/make-dither-targets.py --prefix COSMOS --ra 150.1191667 --dec 2.2058333 --ebv 0.019 --filters M4376 --offsets 37.5 -150 12.5 -50 -12.5 50 -37.5 150
 (Kealahou refuses a second target at the coordinates of an existing one in the
 program, so the M4376 pattern is the mirror image in RA of the M4112 one.)
-python upload-plan.py --run-id NAOC --ot-name OT_M4112_IQ0.6 --priority HIGH --no-reset-ogs plans/special/targets-COSMOS-M4112.fits
-python upload-plan.py --run-id NAOC --ot-name OT_M4376_IQ0.6 --priority HIGH --no-reset-ogs plans/special/targets-COSMOS-M4376.fits
+python kealahou/upload-plan.py --run-id NAOC --ot-name OT_M4112_IQ0.6 --priority HIGH --no-reset-ogs plans/special/targets-COSMOS-M4112.fits
+python kealahou/upload-plan.py --run-id NAOC --ot-name OT_M4376_IQ0.6 --priority HIGH --no-reset-ogs plans/special/targets-COSMOS-M4376.fits
 
 End of the NAOC wide observing (2026-11-27): the NAOC tiles still unobserved in
 the catalog (805 M4376 tiles) go back to LBNL, and their OGs are set INACTIVE in
 the NAOC queue, where only the 8 COSMOS dither targets stay active:
-python relabel-unobserved.py --from NAOC --to LBNL --out plans/special/naoc-to-lbnl-2026-11-27.names --apply
-python remove-targets.py --run-id NAOC --inactive --names-file plans/special/naoc-to-lbnl-2026-11-27.names
+python tiles/relabel-unobserved.py --from NAOC --to LBNL --out plans/special/naoc-to-lbnl-2026-11-27.names --apply
+python kealahou/remove-targets.py --run-id NAOC --inactive --names-file plans/special/naoc-to-lbnl-2026-11-27.names
 Of these tiles, 71 are INACTIVE in the LBNL queue (plans/special/naoc-tiles-in-lbnl-plans.names);
 uploading an LBNL plan that contains them sets them back to MEDIUM.
 end-of-night.py logs exposures of such targets in obstatus/non-survey-exposures.txt.
@@ -179,12 +204,12 @@ NAOC (26BZ01) uses OT_M4376_IQ0.6 and OT_M4112_IQ0.6; LBNL (26BZ50) uses
 M4376_0.6 and M4112_0.6 (the upload-plan.py default is M4376_0.6).
 
 LBNL nights:
-python upload-plan.py --ot-name M4376_0.6 --run-id LBNL plans/targets-2026-11-06.fits
+python kealahou/upload-plan.py --ot-name M4376_0.6 --run-id LBNL plans/targets-2026-11-06.fits
 
 NAOC uploads:
 
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-A.fits
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-B.fits
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-C.fits
-python upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-D.fits
-python upload-plan.py --ot-name OT_M4112_IQ0.6 --run-id NAOC plans/targets-2026-09-16.fits
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-A.fits
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-B.fits
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-C.fits
+python kealahou/upload-plan.py --ot-name OT_M4376_IQ0.6 --run-id NAOC plans/targets-2026-09-08-D.fits
+python kealahou/upload-plan.py --ot-name OT_M4112_IQ0.6 --run-id NAOC plans/targets-2026-09-16.fits

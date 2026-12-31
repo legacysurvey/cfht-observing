@@ -13,7 +13,7 @@ import numpy as np
 from astropy.table import Column, Table
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def uniform_lmst(ra):

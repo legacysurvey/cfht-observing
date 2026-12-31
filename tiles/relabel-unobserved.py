@@ -5,8 +5,8 @@ The tiles with PROGRAM = --from and DONE = 0 are relabelled PROGRAM = --to, and
 their names are written to --out (one per line, with RA and DEC), ready for
 remove-targets.py to take them out of the first program's Kealahou queue:
 
-    python relabel-unobserved.py --from NAOC --to LBNL --out plans/special/naoc-to-lbnl-2026-11-27.names --apply
-    python remove-targets.py --run-id NAOC --inactive --names-file plans/special/naoc-to-lbnl-2026-11-27.names
+    python tiles/relabel-unobserved.py --from NAOC --to LBNL --out plans/special/naoc-to-lbnl-2026-11-27.names --apply
+    python kealahou/remove-targets.py --run-id NAOC --inactive --names-file plans/special/naoc-to-lbnl-2026-11-27.names
 
 Without --apply the catalog is not changed (the names file is still written).
 Observed tiles (DONE > 0) keep their label. Targets that are not in the catalog

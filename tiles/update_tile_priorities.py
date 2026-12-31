@@ -20,7 +20,7 @@ import numpy as np
 from astropy.table import Column, Table
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DEC_HALF_WIDTH = 1.6 + 0.5
 FALLBACK_PRIORITY = 1.0
 

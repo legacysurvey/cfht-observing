@@ -13,7 +13,7 @@ LBNL (26BZ50) and reports, without changing anything:
 With --write DIR the name lists behind each finding are written as text files.
 
 Example:
-    python check-queues.py --write queue-check
+    python kealahou/check-queues.py --write queue-check
 """
 import argparse
 import os

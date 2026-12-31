@@ -21,7 +21,7 @@ beyond these data. Updating Astropy is optional; the planner explicitly
 uses this project snapshot for reproducible offline results.
 
 When newer dates need new data, the files can be replaced manually.
-`python update_iers_data.py` is an optional, explicitly invoked network
+`python planning/update_iers_data.py` is an optional, explicitly invoked network
 utility that refreshes both files from the providers above. It is never
 called by the planner and validates both downloads before replacing either
 existing file. Normal planning continues to work offline afterward.

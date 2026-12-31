@@ -12,7 +12,7 @@ from urllib.request import urlopen
 from astropy.utils import iers
 
 
-DATA_DIRECTORY = Path(__file__).resolve().parent / 'data' / 'iers'
+DATA_DIRECTORY = Path(__file__).resolve().parents[1] / 'data' / 'iers'
 SOURCES = {
     'finals2000A.all': 'https://maia.usno.navy.mil/ser7/finals2000A.all',
     'Leap_Second.dat': 'https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat',
