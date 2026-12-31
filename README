@@ -200,7 +200,9 @@ their filter and, with --queue, of the program named in plans/special/programs.t
 
 Uploads to Kealahou. Observing-template (OT) names are defined per program:
 NAOC (26BZ01) uses OT_M4376_IQ0.6 and OT_M4112_IQ0.6; LBNL (26BZ50) uses
-M4376_0.6 and M4112_0.6 (the upload-plan.py default is M4376_0.6).
+M4376_0.6 and M4112_0.6 (the upload-plan.py default is M4376_0.6). Every target
+of the plan gets the template of --ot-name, also if its OG had another one, so
+always give --ot-name for an M4112 plan.
 
 LBNL nights:
 python kealahou/upload-plan.py --ot-name M4376_0.6 --run-id LBNL plans/targets-2026-11-06.fits

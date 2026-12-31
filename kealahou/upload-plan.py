@@ -133,10 +133,10 @@ def main():
         else:
             og_token = targetname_to_og[target_name]
             og_prio = og_priority[og_token]
-            if og_prio == 'INACTIVE':
-                inactive_ogs.append((target_name, og_token))
             if og_ot[og_token] != new_ot_token:
                 wrong_ots.append((target_name, og_token))
+            elif og_prio == 'INACTIVE':
+                inactive_ogs.append((target_name, og_token))
     print('Need to create', len(new_targets), 'new OGs')
     print('Need to set', len(inactive_ogs), 'from INACTIVE back to normal')
     print('Need to set', len(wrong_ots), 'to the correct OT')
@@ -147,11 +147,8 @@ def main():
     for i,(target_name,og_token) in enumerate(new_targets + inactive_ogs + wrong_ots):
         target_token = target_name_to_token[target_name]
         if og_token is None:
-            og_token = kealahou.token_for_og(ot_name, target_name)
             # We're making a new OG
-            ot_token = new_ot_token
-        else:
-            ot_token = og_ot[og_token]
+            og_token = kealahou.token_for_og(ot_name, target_name)
         og_data = dict(
             token = og_token,
             og_priority = args.priority,
@@ -160,7 +157,7 @@ def main():
                 observing_block = dict(
                     observing_component = [dict(
                         target_token = target_token,
-                        observing_template_token = ot_token,
+                        observing_template_token = new_ot_token,
                     )],),),)
         try:
             j = kealahou.create_or_update_og(og_data)
@@ -170,7 +167,7 @@ def main():
             if i < len(new_targets):
                 print('OG creation request failed for target', target_name)
             else:
-                print('OG priority update failed for target', target_name)
+                print('OG update failed for target', target_name)
             return -1
         ent = j['entity']
         label = ent['label']
@@ -178,7 +175,7 @@ def main():
             print('Added OG', (i+1), 'of', len(new_targets), 'for target', target_name)
             #'labelled', label, 'in Kealahou,
         else:
-            print('Updated OG', (i+1-len(new_targets)), 'of', len(inactive_ogs))
+            print('Updated OG', (i+1-len(new_targets)), 'of', len(inactive_ogs) + len(wrong_ots))
     print('Created/updated all OGs')
 
 if __name__ == '__main__':
